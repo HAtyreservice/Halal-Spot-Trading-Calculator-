@@ -1,0 +1,128 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crypto Halal Trade</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #fff;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      color: #00ff9d;
+      margin-bottom: 10px;
+    }
+    .card {
+      background: #1e1e1e;
+      border-radius: 15px;
+      padding: 25px;
+      width: 320px;
+      margin: 0 auto;
+      box-shadow: 0 0 20px rgba(0, 255, 157, 0.2);
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: none;
+      margin-top: 5px;
+      background: #222;
+      color: #fff;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      border: none;
+      background: #00ff9d;
+      color: #000;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #00e68a;
+    }
+    .result {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    #coins {
+      margin-top: 40px;
+      text-align: left;
+    }
+    table {
+      width: 100%;
+      color: #fff;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #333;
+    }
+  </style>
+</head>
+<body>
+  <h1>💹 Crypto Halal Trade</h1>
+  <div class="card">
+    <label>Buy Price (USD)</label>
+    <input type="number" id="buyPrice" placeholder="e.g. 40000" />
+
+    <label>Sell Price (USD)</label>
+    <input type="number" id="sellPrice" placeholder="e.g. 45000" />
+
+    <label>Amount (USDT)</label>
+    <input type="number" id="amount" placeholder="e.g. 500" />
+
+    <button onclick="calculate()">Calculate Profit/Loss</button>
+    <div class="result" id="result"></div>
+  </div>
+
+  <div id="coins">
+    <h2>🪙 Halal Coins Live Prices</h2>
+    <table id="coinTable">
+      <tr><th>Coin</th><th>Price (USD)</th></tr>
+    </table>
+  </div>
+
+  <script>
+    function calculate() {
+      const buyPrice = parseFloat(document.getElementById("buyPrice").value);
+      const sellPrice = parseFloat(document.getElementById("sellPrice").value);
+      const amount = parseFloat(document.getElementById("amount").value);
+      if (!buyPrice || !sellPrice || !amount) {
+        document.getElementById("result").innerHTML = "⚠️ Please fill all fields!";
+        return;
+      }
+      const coinAmount = amount / buyPrice;
+      const finalValue = coinAmount * sellPrice;
+      const profit = finalValue - amount;
+      const percent = (profit / amount) * 100;
+      let message = profit > 0
+        ? `✅ Profit: $${profit.toFixed(2)} (+${percent.toFixed(2)}%)`
+        : profit < 0
+        ? `❌ Loss: $${profit.toFixed(2)} (${percent.toFixed(2)}%)`
+        : `😐 No profit, no loss.`;
+      document.getElementById("result").innerHTML = message;
+    }
+
+    async function loadPrices() {
+      const halalCoins = ["bitcoin", "ethereum", "cardano", "solana", "tron"];
+      const res = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${halalCoins.join(",")}&vs_currencies=usd`);
+      const data = await res.json();
+      const table = document.getElementById("coinTable");
+      halalCoins.forEach(coin => {
+        const row = document.createElement("tr");
+        row.innerHTML = `<td>${coin.toUpperCase()}</td><td>$${data[coin].usd}</td>`;
+        table.appendChild(row);
+      });
+    }
+    loadPrices();
+  </script>
+</body>
+</html>
